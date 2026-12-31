@@ -13,6 +13,47 @@
 </head>
 <body>
   <div class="table" aria-hidden="true"></div>
-  <main class="ticket editor"></main>
+  <main class="ticket editor">
+    <div class="department">Department of Broth</div>
+    <h1>Ad editor</h1>
+    <div class="columns">
+      <form id="form" autocomplete="off">
+        <div class="row">
+          <label>Ad slot<select id="slot"></select></label>
+          <button id="add" type="button">+ Add slot</button>
+        </div>
+        <div class="row flags">
+          <label><input id="enabled" type="checkbox"> Enabled</label>
+          <label><input id="placeholder" type="checkbox"> Placeholder</label>
+        </div>
+        <label>Title<input id="title" type="text" placeholder="Your product or brand"></label>
+        <label>Ad text<textarea id="text" rows="3" placeholder="Give players a reason to remember it."></textarea></label>
+        <label>Image filename <small>(optional)</small>
+          <input id="image" type="text" placeholder="my-ad.png" aria-describedby="picture-tip">
+        </label>
+        <small id="picture-tip">Put the picture in <b>assets/ads/</b> first. Clear this field for a text ad.</small>
+        <details>
+          <summary>Quiz question <small>(optional)</small></summary>
+          <small>Include the answer in your ad text so players can find it even if the image is missing.</small>
+          <label>Question<input id="question" type="text"></label>
+          <label>Option 1<input id="option0" type="text"></label>
+          <label>Option 2<input id="option1" type="text"></label>
+          <label>Option 3<input id="option2" type="text"></label>
+          <label>Correct choice<select id="answer">
+            <option value="0">Option 1</option>
+            <option value="1">Option 2</option>
+            <option value="2">Option 3</option>
+          </select></label>
+        </details>
+      </form>
+      <div class="sample">
+        <div id="ad-status" class="order" role="status"></div>
+        <article id="ad-card"></article>
+        <button id="export" class="primary">Download ads.js</button>
+        <p id="notice" role="status">Replace the ads.js beside this editor with the downloaded file. Refresh the game to apply it.</p>
+        <a href="preview-ads.html" target="_blank" rel="noopener">Preview saved ads ↗</a>
+      </div>
+    </div>
+  </main>
 </body>
 </html>

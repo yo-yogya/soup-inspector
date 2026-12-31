@@ -89,6 +89,7 @@ function startQuiz(seen, baseScore, onFinish) {
     answered = true;
     const answer = questions[position].answer;
     const right = i === answer;
+    kitchen.play(right ? "correct" : "wrong");
     if (right) score++;
     const mark = progress.children[position];
     mark.className = right ? "hit" : "miss";

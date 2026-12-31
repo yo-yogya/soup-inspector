@@ -142,6 +142,7 @@ function prepareRound() {
 
 function promote() {
   state = "advance";
+  kitchen.play("clear");
   byId("cleared").textContent = "Level " + (level - 1) + " cleared";
   byId("next-level").textContent = "Level " + level;
   byId("pace").textContent = seconds(timeLimit) + " per dish · " + correct * POINTS + " points";
@@ -178,6 +179,7 @@ function beginRound() {
 
 function showMemo() {
   state = "memo";
+  kitchen.play("memo");
   byId("memo-number").textContent = "Shift " + level + " · Dishes 6–10";
   byId("memo-title").textContent = memo.notice;
   byId("memo-soup").textContent = memo.soup;
@@ -203,7 +205,8 @@ function serve() {
   const item = dishes[index];
   byId("number").textContent = (index + 1) + " / " + dishes.length;
   byId("checks").children[index].className = "current";
-  byId("emoji").textContent = item.emoji;
+  drawDish(item);
+  byId("fill").classList.remove("urgent");
   byId("name").textContent = item.name;
   byId("verdict").textContent = "Is it soup?";
   byId("verdict").className = "";
@@ -223,7 +226,10 @@ function runClock(duration) {
 function tick() {
   const left = Math.max(0, deadline - performance.now());
   byId("fill").style.transform = "scaleX(" + left / timeLimit + ")";
-  byId("fill").classList.toggle("urgent", left <= Math.min(1000, timeLimit * .4));
+  if (left > 0 && left <= Math.min(1000, timeLimit * .4) && !byId("fill").classList.contains("urgent")) {
+    byId("fill").classList.add("urgent");
+    kitchen.play("warning");
+  }
   byId("clock").textContent = (Math.ceil(left / 100) / 10).toFixed(1) + "s";
   if (left === 0) judge(null);
   else frame = requestAnimationFrame(tick);
@@ -238,6 +244,7 @@ function judge(choice) {
   const changed = memoActive() && item.tag === memo.tag;
   const answer = changed ? !item.isSoup : item.isSoup;
   const right = !expired && choice === answer;
+  kitchen.play(expired ? "timeout" : right ? "correct" : "wrong");
   judged++;
   if (right) correct++;
   else lives--;
@@ -264,6 +271,7 @@ function judge(choice) {
     if (index < dishes.length) return serve();
     if (mode === "endless" || !adBreaks.enabled) return completeRound();
     state = "ad";
+    kitchen.play("clear");
     byId("ad-shift").textContent = "Shift " + level + " cleared";
     byId("ad-score").textContent = correct * POINTS + " pts";
     hearts(byId("ad-lives"), lives);
@@ -287,6 +295,7 @@ function finish() {
 
 function finalScore(quizCorrect) {
   state = "result";
+  kitchen.play("score");
   const total = correct * POINTS + quizCorrect * QUIZ_POINTS;
   const hard = mode === "hard";
   byId("rank").textContent = rankFor(total, hard);

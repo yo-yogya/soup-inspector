@@ -8,6 +8,9 @@
   <link rel="icon" href="assets/inspector.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="items.js" defer></script>
+  <script src="dishes.js" defer></script>
+  <script src="assets/foley.js" defer></script>
+  <script src="sound.js" defer></script>
   <script src="controls.js" defer></script>
   <script src="ads.js" defer></script>
   <script src="ad-break.js" defer></script>
@@ -19,6 +22,7 @@
     <img class="fork" src="assets/fork.svg" alt="">
     <img class="spoon" src="assets/spoon.svg" alt="">
     <img class="garnish" src="assets/garnish.svg" alt="">
+    <img class="crumbs" src="assets/crumbs.svg" alt="">
   </div>
 
   <main class="ticket">
@@ -27,8 +31,17 @@
       <img class="mascot" src="assets/inspector.svg" alt="">
       <h1><img src="assets/wordmark.svg" alt="Soup Inspector"></h1>
       <div class="modes">
+        <button id="hard-toggle" role="switch" aria-checked="false" aria-labelledby="hard-label" aria-describedby="hard-detail" aria-controls="start">
+          <svg class="pepper" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path fill="#f54e2c" d="M34 11c13 3 8 21-5 27-8 4-18 4-25-1q-2-2 1-3c16-1 12-30 29-23Z"/>
+            <path stroke="#ffb561" stroke-width="3.5" d="M18 33q6-4 8-13"/>
+            <path fill="#62bf76" d="M33 10q-1-7 6-8 6 0 4 5-6-2-6 5 7 5 3 12l-6-6-5 3v-6l-7-1q4-7 11-4Z"/>
+          </svg>
+          <span><span id="hard-label">Hard mode</span><small id="hard-detail">40% less time · New rules</small></span>
+          <span class="switch" aria-hidden="true"><span id="switch-word">Off</span></span>
+        </button>
         <button class="primary mode" id="start">
-          <span>Classic shifts<small>3 shifts · 30 dishes · Final quiz</small></span>
+          <span><span id="start-title">Classic shifts</span><small id="start-detail">3 shifts · 30 dishes · Final quiz</small></span>
           <span class="play" aria-hidden="true"></span>
         </button>
         <button class="primary mode" id="endless">
@@ -39,6 +52,13 @@
       <nav aria-label="Guide and settings">
         <button class="link" id="instructions"><span class="question" aria-hidden="true">?</span> How to play</button>
         <button class="link" id="bindings"><span class="keyboard" aria-hidden="true"></span> Keybinds</button>
+        <button class="speaker" data-sound aria-label="Sound effects" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 28 28">
+            <path fill="currentColor" d="M3 10h5l6-5v18l-6-5H3Z"/>
+            <path class="waves" d="M18 10q4 4 0 8m3-12q8 8 0 16"/>
+            <path class="mute" d="m18 11 7 7m0-7-7 7"/>
+          </svg>
+        </button>
       </nav>
     </section>
 
@@ -47,6 +67,7 @@
       <div class="heading">
         <img src="assets/inspector.svg" alt="">
         <h2 id="chapter-title"></h2>
+        <div class="memo-strip" id="memo-warning" hidden>Rule change after dish 5</div>
       </div>
       <div class="brief">
         <span id="batch"></span>
@@ -69,6 +90,29 @@
       </div>
     </section>
 
+    <section id="memo" aria-labelledby="memo-title" hidden>
+      <div class="department">Emergency memo</div>
+      <div class="dispatch">
+        <img src="assets/megaphone.svg" alt="">
+        <div class="order" id="memo-number"></div>
+        <h2 id="memo-title"></h2>
+      </div>
+      <div class="rulings" id="amendment">
+        <div class="ruling">
+          <strong class="good">Soup <kbd data-key="0"></kbd><kbd>←</kbd></strong>
+          <p id="memo-soup"></p>
+        </div>
+        <div class="ruling">
+          <strong class="bad">Not soup <kbd data-key="1"></kbd><kbd>→</kbd></strong>
+          <p id="memo-other"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="accept-memo" aria-describedby="memo-title memo-soup memo-other">Start dish 6 <span class="play" aria-hidden="true"></span></button>
+        <p>Clock stopped until you start</p>
+      </div>
+    </section>
+
     <section id="shift" aria-label="Inspection" hidden>
       <header>
         <div class="stat">Score <strong id="score">0</strong></div>
@@ -84,8 +128,12 @@
         <div class="order">Dish <span id="number"></span></div>
         <div id="checks" aria-hidden="true"></div>
       </div>
+      <div class="memo-strip" id="desk-rule" hidden></div>
       <div class="dish">
-        <div class="plate"><span id="emoji" aria-hidden="true"></span></div>
+        <div class="plate">
+          <svg id="food" aria-hidden="true" viewBox="0 0 160 160" fill="none" stroke="#371e19" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span id="emoji" aria-hidden="true" hidden></span>
+        </div>
         <div id="stamp" aria-hidden="true" hidden></div>
       </div>
       <h2 id="name" aria-live="polite"></h2>
@@ -191,7 +239,8 @@
     <div class="example"><strong>Soup</strong><span class="keys"><kbd data-key="0"></kbd><kbd>←</kbd></span></div>
     <div class="example"><strong>Not soup</strong><span class="keys"><kbd data-key="1"></kbd><kbd>→</kbd></span></div>
     <p>Each correct stamp earns <b>10 points</b>. A wrong call or timeout costs a life. Press <b>Esc</b> to pause.</p>
-    <p>Survive 3 shifts or play Endless. Both end with <b>5 questions</b> worth 20 points each. Watch the ads for clues!</p>
+    <p>Turn on <b>Hard mode</b> for 40% less time per dish. After dish 5 of each shift, read the new rule before you restart the clock.</p>
+    <p>Survive 3 shifts or play Endless. All runs end with <b>5 questions</b> worth 20 points each. Watch the ads for clues!</p>
     <button class="primary" id="got-it">Got it</button>
   </dialog>
 
@@ -219,6 +268,13 @@
     <button class="primary" id="resume">Resume <span class="play" aria-hidden="true"></span></button>
     <nav aria-label="Pause options">
       <button class="link" id="pause-keys">Keybinds</button>
+      <button class="speaker" data-sound aria-label="Sound effects" aria-pressed="true">
+        <svg aria-hidden="true" viewBox="0 0 28 28">
+          <path fill="currentColor" d="M3 10h5l6-5v18l-6-5H3Z"/>
+          <path class="waves" d="M18 10q4 4 0 8m3-12q8 8 0 16"/>
+          <path class="mute" d="m18 11 7 7m0-7-7 7"/>
+        </svg>
+      </button>
       <button class="link" id="quit">Main menu</button>
     </nav>
   </dialog>

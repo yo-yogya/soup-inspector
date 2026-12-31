@@ -1,92 +1,99 @@
 # Soup Inspector
 
-Open [index.html](index.html) directly in a browser to play offline. No install, server, or internet connection is needed.
+The Department of Broth has a job for you. Decide what counts as soup before the timer runs out. Read the label carefully. A bowl of noodles in sauce can look a lot like noodles in broth, and the department has strong opinions about both.
 
-## Hard mode
+## Play
 
-Turn on **Hard mode** on the title screen, then choose **Start hard mode**. The switch changes the three shifts. Endless keeps its own pace.
+Open [index.html](index.html) in a modern browser. The game works offline with a keyboard, mouse or touchscreen. Keep the files in this folder together. No installation, account or build step is required.
 
-Each shift starts with the usual rulebook. After you judge dish 5, the Department of Broth issues one of two emergency memos. Take as long as you like to read it. Press **Enter** or tap **Start dish 6** to resume with a full timer. The new rule stays in the red banner through dish 10. Pause to see both stamp instructions.
+Choose **Classic shifts** for a first run. Take your time with the rulebook, then choose **Start shift 1**. A correct stamp earns **10 points**. A wrong stamp or a timeout costs one of your **three lives**. Lives carry over between shifts. If you lose the last one, you still get a shot at the quiz.
 
-| Shift | Time per dish | Possible changes for dishes 6–10 |
+| Action | Keyboard | Mouse or touch |
 | --- | --- | --- |
-| The usuals | 2.4 s | “Soup” must come last, or sandwiches count as soup |
-| Where’s the broth? | 2.1 s | Only “in broth” counts, or sauce counts too |
-| Cold cases | 1.8 s | Only soups labeled “Hot” count, or cereal becomes soup |
+| Stamp Soup | A or ← | Green Soup button |
+| Stamp Not soup | D or → | Red Not soup button |
+| Pause and check the current rule | Esc | Pause button |
+| Resume | Esc | Resume |
+| Answer a quiz question | 1, 2 or 3 | Select an answer |
+| Continue after a memo or quiz answer | Enter when the button has focus | Start dish 6, Next question or See results |
+| Switch sound on or off | Tab to the speaker and press Space | Speaker on the title or pause screen |
 
-For example, soup dumplings start with a green stamp. If the memo says “Soup” must come last, soup dumplings get red and tomato soup still gets green. If you lose your last life on dish 5, the quiz starts immediately.
+Use **Keybinds** on the title or pause screen to change a stamp to a letter or number. Pick a different key for each stamp, or press Esc to cancel. The arrows always work. Switching tabs pauses an active inspection.
 
-Each shift draws ten different dishes from the Classic menu and Hard Mode additions in [items.js](items.js). The game deals one dish with the affected tag before the memo and two after it. Only those last two reverse their usual verdict. If you edit a memo, keep at least three matching dishes, four other dishes with the same original verdict and three with the opposite verdict in its pool.
+## Three ways to play
 
-Your Hard Mode best includes the quiz and saves separately from Endless. Earn **Minister of Memos** at 350–390 points. A perfect 30 stamps and five answers earns **Supreme Soup Justice** at 400. **Play again** keeps your chosen mode.
+**Classic** gives you three shifts of ten dishes. The kitchen shuffles each menu. Finish all three with a life left to win.
 
-## Final quiz and score
-
-Finish the third Classic or Hard shift or lose your last life to start the five-question quiz. Pick one of three answers by clicking, tapping or pressing **1**, **2** or **3**. The game highlights the correct answer and locks in your choice. Press **Enter** or use **Next question** to continue. Choose **See results** after question five.
-
-The quiz starts with questions from real ads you saw during this run. A repeated ad or question counts once. Previews, placeholders, missing ads and incomplete questions never enter the quiz. The game fills the other slots with different questions from the 12 soup facts in [quiz.js](quiz.js). A full Classic run with the default ads gives you one Forkbrella question and four soup questions. Endless and runs that end before the first ad get five soup questions.
-
-Each correct stamp earns 10 points. Each correct quiz answer adds 20 points. Your scorecard shows both subtotals, your quiz result out of five, the combined score and a rank. Get all 30 stamps and five questions right in Classic to earn **400 points** and **Lord of the Ladle**.
-
-## Add your own ad
-
-1. For a picture, first copy it to `assets/ads/`. A landscape PNG, JPG, WebP or SVG with a simple filename works well. You can also use text alone.
-2. Open [edit-ads.html](edit-ads.html). Select slot 2 or 3, or choose **+ Add slot**.
-3. Type a title and a short message. Typing clears **Placeholder**. Leave **Enabled** checked. For a picture, enter just its filename, including the extension.
-4. Optionally add a question, three distinct choices and the correct choice. Put the answer in the ad text so players can find it even if the picture fails to load.
-5. Choose **Download ads.js**. Replace the file named `ads.js` beside the editor with the download. If your browser added a number to the name, rename it to `ads.js`.
-6. Open [preview-ads.html](preview-ads.html) to browse the saved cards with the buttons or the arrow keys. Refresh the game if you opened it offline. Refresh the editor before starting another set of changes.
-
-Edits stay in the editor tab until you download them. The editor does not upload pictures or change files on your computer. A missing picture leaves the title and message visible.
-
-## How the rotation works
-
-Classic and Hard Mode show one card after every completed shift, including the last. **Skip ad** unlocks after three seconds with the tab visible. Click, tap or press Enter to continue. Losing the last life goes straight to the quiz. Endless has no ad breaks.
-
-Cards play in the order listed in [ads.js](ads.js). The rotation continues across replays in the same tab and wraps at the end. A page reload starts with the first enabled card. Turn off **Enabled** to exclude a slot. Turning off every slot removes ad breaks. **Placeholder** displays a “YOUR AD HERE” card.
-
-You can also edit the global `ADS` array directly. Copy the first object, give it a unique `id`, and set `placeholder` to `false`. Use an empty `image` string for text or a relative path such as `assets/ads/banner.png`. In the file, the first quiz choice has index 0. Empty slots do not need quiz fields.
-
-## At the desk
-
-Read the name before stamping. Two dishes can share an emoji. Each correct answer earns 10 points. A wrong call or timeout costs a life. You have three lives across the entire run.
-
-| Action | Default key | Always available |
-| --- | --- | --- |
-| Soup | A | Left arrow or green button |
-| Not soup | D | Right arrow or red button |
-| Pause or resume | Esc | Pause or Resume button |
-
-Choose **Keybinds** from the menu or pause screen. Select a stamp and press a letter or number. Each key can have only one stamp. Press Escape to cancel a change. The browser remembers your keys and best Hard Mode and Endless scores when local storage is available.
-
-## Classic shifts
-
-Read the rulebook before each shift. The timer starts when you select **Start shift**.
-
-| Shift | Dishes | Seconds each | What counts as soup |
+| Shift | Rule at the start of the shift | Classic timer | Hard timer |
 | --- | --- | --- | --- |
-| The usuals | 10 | 4 | Named soups |
-| Where’s the broth? | 10 | 3.5 | Broth and dishes served in broth |
-| Cold cases | 10 | 3 | Named soups, gazpacho and borscht |
+| The usuals | Accept names containing “soup”. | 4 s | 2.4 s |
+| Where’s the broth? | Accept broth and dishes served in broth. Reject sauce and gravy. | 3.5 s | 2.1 s |
+| Cold cases | Accept hot and cold soups, including gazpacho and borscht. | 3 s | 1.8 s |
 
-Survive all three shifts to win. You can earn up to 300 points before the quiz.
+**Hard mode** cuts each timer by 40%. Flip the switch on the title screen and choose **Start hard mode**. After dish 5, read the emergency memo at your own pace. Dish 6 starts with a full timer when you continue. The red banner stays up until the next shift. Pause to reread the full rule.
 
-## Endless challenge
+| Shift | The department issues one of these two orders |
+| --- | --- |
+| 1 | “Soup” must come last, or sandwiches now count as soup. |
+| 2 | Only names containing “in broth” qualify, or sauce now counts alongside broth. |
+| 3 | Only soups labeled “Hot” count, or cereal joins the approved list. |
 
-The first three levels use the Classic menus. A new level starts automatically every ten dishes. From level 4 onward, the game shuffles all 30 dishes and deals ten per level until all 30 are used, then repeats with a fresh shuffle. The same dish never appears twice in a row.
+For example, soup dumplings get green at first. If the memo says “Soup” must come last, they get red. Tomato soup still gets green. The game deals one dish in the affected category before the memo and two afterward. The change applies only to dishes 6–10. Losing your last life on dish 5 takes you straight to the quiz.
 
-Each level gives you less time. Level 4 allows about 2.67 seconds per dish, level 8 allows 2 seconds and level 18 allows 1.5 seconds. The timer approaches one second. There is no final level. After losing your third life, finish the quiz to save the combined score. This record is separate from the earlier stamp-only record.
+**Endless challenge** starts with the three Classic menus. Each level lasts ten dishes. From level 4 onward, all 30 Classic dishes go into one shuffled deck. The kitchen deals the entire deck before shuffling again and avoids consecutive repeats. The timer drops to about 2.67 seconds at level 4, 2 seconds at level 8 and 1.5 seconds at level 18. It approaches one second as you climb. There are no memos or ad breaks. Losing the last life starts the quiz.
 
-## Quick checks
+## Breaks, quiz and ranks
 
-- Turn on Hard Mode and reach the first memo. Wait ten seconds. No lives should disappear. Continue and check that dish 6 starts with 2.4 seconds.
-- Pause after a memo. Check the instructions against the red banner. Finish the shift and check that the next rulebook starts fresh.
-- Finish a Hard Mode quiz and reload. Check the best score next to the switch. Turn Hard Mode off and confirm Classic starts at 4 seconds without a memo.
-- Assign S and N. Reload the page and check the key labels. The arrows should still work.
-- Complete a Classic shift. Confirm the ad waits three seconds before offering Skip and that your score and lives carry over.
-- Finish all three shifts to see the illustrated sample ad and two empty slots in a fresh game.
-- Finish ten Endless dishes with one mistake. Level 2 should start with 90 points and two lives.
-- Lose the last life on a level's tenth dish. The quiz should appear immediately.
-- After a full Classic game, play again and lose three lives in the first shift. Confirm that all five questions are soup trivia.
-- Leave only Forkbrella enabled and finish Classic. Three views should still produce only one Forkbrella question.
-- Answer three questions correctly after scoring 100 on stamps. Check for a quiz result of 3 / 5 and a total of 160 points.
+Classic and Hard mode show one local card after each completed shift, including the last. **Skip ad** unlocks after three seconds with the tab visible. Tap it or press Enter. A fresh game has one illustrated Forkbrella ad and two “YOUR AD HERE” placeholders. The rotation continues across replays and resets on reload.
+
+Each run ends with **five questions**. A real ad you saw can supply one question. Repeated cards, duplicate prompts, placeholders and incomplete questions are excluded. The remaining questions come from a pool of 12 soup facts. A full run with the default cards gives you one ad question and four soup questions. Endless and early losses before the first break give you five soup questions.
+
+Each correct answer earns **20 points**. Your first choice locks in. Check the highlighted answer, then continue. The scorecard adds the stamp and quiz totals. For example, 24 correct stamps and four correct answers earn 320 points.
+
+| Total | Classic and Endless rank | Hard mode rank |
+| --- | --- | --- |
+| 0–90 | Fork Intern | Fork Intern |
+| 100–190 | Crouton Cadet | Crouton Cadet |
+| 200–290 | Bisque Detective | Bisque Detective |
+| 300–340 | Chief Broth Officer | Chief Broth Officer |
+| 350–390 | Soup-erintendent | Minister of Memos |
+| 400 or more | Lord of the Ladle | Supreme Soup Justice at 400 |
+
+A perfect Classic or Hard run is **400 points** from 30 stamps and five quiz answers. Endless can go higher. **Play again** keeps the mode you just played.
+
+## Sound and artwork
+
+All 45 dishes have local SVG illustrations. The name under the plate is the deciding clue. Steam, stamp impacts and score animations respect your browser’s reduced-motion setting. The timer and written verdicts remain visible with sound off.
+
+Sound starts after you interact with the page. A stamp and service bell mark a correct call. Listen for a buzz on mistakes and a quick tap as time runs low. The game remains playable if audio is unavailable. The stamp and bell were generated with OpenAI Sound, trimmed and embedded as mono samples in [assets/foley.js](assets/foley.js). [sound.js](sound.js) mixes the effects and synthesizes the buzz with Web Audio.
+
+The browser saves your stamp keys, sound preference and separate Hard and Endless best scores locally when storage is available. Records include quiz points. Switching to another device, browser or site may give you a fresh set of scores. The game and its sample ad use local files and make no analytics or advertising requests.
+
+## Add a card and a quiz question
+
+1. For an illustrated card, put a landscape PNG, JPG, WebP or SVG in `assets/ads/`. A short filename works best. A text-only card works too.
+2. Open [edit-ads.html](edit-ads.html). Pick slot 2 or 3, or choose **+ Add slot**.
+3. Enter a title and message. Typing clears **Placeholder**. Leave **Enabled** checked. For an image, enter just its filename with the extension.
+4. Optionally add a question, three distinct choices and the correct choice. Put the answer in the ad text so it remains visible if the image fails.
+5. Choose **Download ads.js**. Use the downloaded file to replace [ads.js](ads.js) beside the editor. Keep the exact filename `ads.js`. Drafts live only in the editor tab until you download them.
+6. Open [preview-ads.html](preview-ads.html) and use the buttons or arrow keys to check the saved rotation. Refresh the game and editor to load your changes. Rebuild the release ZIP if you want the edited cards in that copy.
+
+Disable a slot to skip it or disable every slot to remove breaks. To edit the `ADS` array by hand, give each card a unique `id`, set `placeholder` to `false` and use a relative image path such as `assets/ads/banner.png`. The first quiz answer has index 0. An empty image string gives a text-only card.
+
+## Development and itch.io
+
+The source is plain HTML, CSS and JavaScript. [game.js](game.js) runs the shifts and timers. [items.js](items.js) contains the menus and memos. [dishes.js](dishes.js) maps names to illustrations. [controls.js](controls.js) handles bindings. [ad-break.js](ad-break.js) handles the rotation. [quiz.js](quiz.js) holds the backup questions and ranks.
+
+When adding a dish, match its name in the illustration map. For each Hard mode memo, keep at least three dishes with its tag, four other dishes with the same starting verdict and three with the opposite verdict in the combined pool.
+
+1. Select the contents of this folder and zip them. Opening the archive should immediately show `index.html`, the scripts, styles and `assets/`. Keep the filenames and capitalisation intact.
+2. On itch.io, select **HTML Game**, upload the release ZIP and set it to play in the browser. Upload cover art separately in the project page settings.
+3. Start with a 960 × 720 embed and enable fullscreen. In the draft preview, click into the game, check keyboard focus and sound, then try a narrow phone viewport. See [itch.io’s HTML5 guide](https://itch.io/docs/creators/html5) for the hosting options.
+
+## Quick playtest
+
+- In Classic, try one correct stamp, one wrong stamp and one timeout. Expect 10 points and one life.
+- Mute on pause and reload. Check the speaker setting and make sure the written verdict still appears.
+- Reach a Hard mode memo. Wait ten seconds before continuing. Dish 6 should start with a full clock and a revised rule.
+- Finish Classic with all answers correct. Expect three breaks, five questions, 400 points and **Lord of the Ladle**.
+- Finish ten Endless dishes with one mistake. Level 2 should begin with 90 points and two lives.
