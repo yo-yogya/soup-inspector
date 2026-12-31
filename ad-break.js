@@ -111,7 +111,7 @@ const adBreaks = (() => {
     previous.disabled = next.disabled = ads.length < 2;
     if (!ads.length) {
       card.className = "vacant";
-      card.textContent = "No enabled ads. Classic shifts will continue without breaks.";
+      card.textContent = "No enabled ads. Shifts will continue without breaks.";
       label.textContent = Array.isArray(window.ADS) ? "Ads off" : "Check ads.js for errors";
       get("ad-position").textContent = "0 ads";
       return;

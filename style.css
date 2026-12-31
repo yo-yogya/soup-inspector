@@ -148,11 +148,13 @@ button:disabled { cursor: default; }
   margin: .9rem 0 .45rem;
   gap: .92rem;
 }
+#title .mascot { width: 52%; }
+#title h1 { width: 80%; margin: -.3rem auto .2rem; }
 .modes {
   display: grid;
-  gap: .9rem;
+  gap: .8rem;
   width: 89%;
-  margin-block: .45rem .65rem;
+  margin-block: .15rem .45rem;
 }
 .mode {
   width: 100%;
@@ -164,7 +166,7 @@ button:disabled { cursor: default; }
   font-size: 1.37rem;
   line-height: 1.2;
 }
-.mode small {
+.modes small {
   display: block;
   margin-top: .12rem;
   font: bold .9rem/1.15 "Trebuchet MS", sans-serif;
@@ -172,6 +174,50 @@ button:disabled { cursor: default; }
   text-transform: none;
 }
 .mode .play { margin-right: .45rem; }
+#hard-toggle {
+  width: 100%;
+  padding: .32rem .55rem;
+  min-height: max(44px, 3.28rem);
+  gap: .6rem;
+  border-block: .12rem dashed #c78e54;
+  font-size: 1.12rem;
+  text-transform: uppercase;
+  text-align: left;
+}
+.pepper { width: 2.32rem; transform: rotate(-6deg); }
+#hard-detail { color: #76432b; }
+.switch {
+  margin-left: auto;
+  padding: .13rem .46rem .13rem .15rem;
+  min-width: 4.48rem;
+  border: .16rem solid var(--ink);
+  border-radius: 2rem;
+  background: #efd29a;
+  font: bold .95rem/1 "Courier New", monospace;
+  letter-spacing: .02em;
+  display: flex;
+  gap: .28rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.switch::before {
+  content: "";
+  width: 1.26rem;
+  height: 1.26rem;
+  border-radius: 50%;
+  border: .14rem solid var(--ink);
+  background: #fffef3;
+  box-shadow: inset 0 -.2rem #e9c997;
+}
+#hard-toggle[aria-checked="true"] .switch {
+  flex-direction: row-reverse;
+  padding-inline: .55rem .15rem;
+  background: var(--red);
+  color: white;
+}
+#hard-toggle[aria-checked="true"] + #start { background: #ff815d; }
+#hard-toggle[aria-checked="true"] #hard-label { color: var(--red); }
+#hard-toggle:is(:hover,:focus-visible) { background: #ffdf8245; }
 #endless { background-color: #68d7b2; }
 .infinity { font: bold 2.35rem/.9 Arial, sans-serif; }
 nav, .keys, .actions { display: flex; align-items: center; justify-content: center; }
@@ -240,6 +286,40 @@ nav { gap: 1.65rem; }
 .ruling p { line-height: 1.3; margin-top: .38rem; }
 .actions { flex-direction: column; width: 100%; }
 .actions .primary { margin-top: .25rem; }
+
+/* Hard mode */
+.memo-strip {
+  color: var(--ink);
+  background: #ffdf84;
+  padding: .36rem .7rem;
+  font: bold max(12px, 1.05rem)/1.25 "Trebuchet MS", system-ui, sans-serif;
+  border-radius: .4rem;
+  border-inline: .3rem solid #eb9216;
+}
+#memo-warning { margin-top: .5rem; }
+#book:has(#memo-warning:not([hidden])) .heading img { width: 9rem; }
+#desk-rule { width: 100%; }
+#desk-rule.active {
+  background: var(--red);
+  color: white;
+  border-color: var(--ink);
+}
+#desk-rule:not([hidden]) ~ .dish .plate { width: 12.5rem; }
+#memo { gap: .8rem; }
+.dispatch { width: 100%; }
+.dispatch img { width: 12rem; display: block; margin: auto; }
+.dispatch .order { margin: .35rem auto .65rem; }
+#memo-title {
+  margin: auto;
+  width: 96%;
+  background: #ffda64;
+  border-block: .16rem solid var(--ink);
+  padding: .68rem .5rem;
+  font-size: 1.65rem;
+  text-wrap: balance;
+  box-shadow: inset 0 .18rem #fff0b4, inset 0 -.18rem #eda53a;
+}
+#memo .actions p { font: bold max(12px, .92rem)/1.2 "Courier New", monospace; color: #794937; margin-block: .6rem; }
 
 /* Inspection desk */
 #shift { padding-bottom: 1.3rem; }
@@ -605,6 +685,9 @@ dialog p { text-align: left; margin: 1rem 0; }
   .mascot { animation: hover 3.6s ease-in-out infinite; }
   #stamp { animation: stamp .17s ease-out; }
   #shift:not(.judged) #emoji { animation: serve .2s ease-out; }
+  #memo-title { animation: announce .24s ease-out; }
+  #hard-toggle[aria-checked="true"] .pepper { animation: announce .2s ease-out; }
+  @keyframes announce { from { transform: rotate(-5deg) scale(1.16); opacity: .35; } }
   @keyframes hover { 50% { transform: translateY(-.33rem) rotate(-1.5deg); } }
   @keyframes stamp { from { transform: rotate(-17deg) scale(1.55); opacity: .2; } }
   @keyframes serve { from { transform: scale(.85); opacity: .5; } }
@@ -614,7 +697,14 @@ dialog p { text-align: left; margin: 1rem 0; }
   section { min-height: min(48rem, 81svh); }
   .mascot { width: 75%; }
   h1 { width: 96%; }
-  .modes { width: 97%; gap: 1.25rem; }
+  #title .mascot { width: 68%; }
+  #title h1 { width: 95%; }
+  .modes { width: 97%; gap: 1.05rem; }
+  #hard-toggle { font-size: 1.36rem; gap: .8rem; min-height: 4.75rem; }
+  .pepper { width: 2.85rem; }
+  .switch { font-size: 1.2rem; min-width: 5.45rem; }
+  .switch::before { width: 1.65rem; height: 1.65rem; }
+  #hard-detail { font-size: max(12px, 1.1rem); }
   .primary { width: 92%; min-height: 5rem; font-size: 1.7rem; }
   .mode { width: 100%; font-size: 1.52rem; min-height: 5.2rem; }
   .mode small { font-size: 1.12rem; }
@@ -629,6 +719,11 @@ dialog p { text-align: left; margin: 1rem 0; }
   .heart { width: 1.5rem; }
   .department, .order, .stat, dt { font-size: 1.05rem; }
   .plate { width: 18rem; }
+  #desk-rule:not([hidden]) ~ .dish .plate { width: 16rem; }
+  .memo-strip { padding-block: .6rem; font-size: 1.3rem; }
+  #book:has(#memo-warning:not([hidden])) .heading img { width: 12rem; }
+  .dispatch img { width: 16rem; }
+  #memo-title { font-size: 2rem; }
   .choices button { min-height: 6.3rem; font-size: 1.58rem; }
   #emoji { font-size: 9rem; }
   .table img { display: none; }
@@ -639,6 +734,8 @@ dialog p { text-align: left; margin: 1rem 0; }
   .brief > span + span { padding-left: .65rem; }
   .choices button { gap: .3rem; font-size: 1.4rem; }
   .mode { font-size: 1.39rem; }
+  #hard-toggle { padding-inline: .25rem; gap: .45rem; }
+  #hard-detail { font-size: 1.1rem; }
   #checks { gap: .2rem; }
   #rank { font-size: 1.9rem; }
   .heading img { width: 10rem; }
@@ -658,9 +755,14 @@ dialog p { text-align: left; margin: 1rem 0; }
   }
   .department, header, .timer { grid-column: 1 / -1; }
   .department { font-size: 1.2rem; }
-  #title .mascot { grid-row: 2 / 5; width: 108%; }
-  h1 { width: 78%; margin: .35rem 0; }
-  .modes { width: 100%; gap: .75rem; }
+  #title .mascot { grid-row: 2 / 4; width: 96%; }
+  #title h1 { grid-column: 1; grid-row: 4; width: 98%; margin: 0; }
+  #title nav { grid-column: 2; grid-row: 4; }
+  .modes { grid-column: 2; grid-row: 2 / 4; width: 100%; gap: .75rem; }
+  #hard-toggle { font-size: 1.3rem; }
+  #hard-detail { font-size: 1.1rem; }
+  .switch { font-size: 1.15rem; min-width: 5.25rem; }
+  .switch::before { width: 1.6rem; height: 1.6rem; }
   .mode { min-height: 4.5rem; }
   .mode small, #verdict { font-size: 1.15rem; }
   .heading { grid-row: 2 / 4; }
@@ -670,8 +772,11 @@ dialog p { text-align: left; margin: 1rem 0; }
   .ruling p { font-size: 13px; }
   .ruling strong { font-size: 1.25rem; }
   .ruling { padding-block: .5rem; }
-  #book .actions { grid-column: 1 / -1; flex-direction: row; gap: 2rem; }
-  #book .primary { width: 50%; }
+  #book .actions, #memo .actions { grid-column: 1 / -1; flex-direction: row; gap: 2rem; }
+  #book .primary, #memo .primary { width: 50%; }
+  .dispatch img { width: 10rem; }
+  #memo-title { font-size: 1.55rem; }
+  #memo .actions p { max-width: 19rem; }
   #advance .mascot { grid-row: 2 / 4; width: 100%; }
   #result .award { grid-row: 2 / 4; }
   #result .award img { width: 90%; }
@@ -688,6 +793,8 @@ dialog p { text-align: left; margin: 1rem 0; }
   .primary { min-height: 4.5rem; }
   #shift { padding-bottom: .8rem; }
   .dish { grid-row: 3 / 7; }
+  #desk-rule:not([hidden]) ~ .dish { grid-row: 3 / 8; }
+  #desk-rule { padding-block: .27rem; }
   .plate { width: clamp(13rem, 43svh, 17rem); }
   #name { margin: 0; }
   .choices button { min-height: 5rem; }
@@ -712,4 +819,18 @@ dialog p { text-align: left; margin: 1rem 0; }
   .scorecard dd { font-size: 1.55rem; }
   .scorecard .total dd { font-size: 2.18rem; }
   .award img { width: 76%; }
+}
+@media (max-height: 560px) {
+  #memo { gap: .5rem; }
+  .dispatch img { width: 8.5rem; }
+  #memo .ruling { padding-block: .6rem; }
+  .award img { width: 43%; }
+}
+@media (max-height: 540px) and (max-aspect-ratio: 3/4) {
+  #title .mascot { width: 50%; }
+  #title h1 { width: 83%; }
+  #book .ruling { padding-block: .65rem; }
+  #book:has(#memo-warning:not([hidden])) .heading img { width: 9rem; }
+  #memo-title { font-size: 1.65rem; }
+  #memo .actions p { margin-bottom: 0; }
 }

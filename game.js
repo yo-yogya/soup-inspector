@@ -3,7 +3,11 @@
 const LIVES = 3;
 const POINTS = 10;
 const COUNTDOWN = 2200;
-const BEST_KEY = "soup-inspector.endless-best-with-quiz";
+const MEMO_AFTER = 5;
+const RECORD_KEYS = {
+  endless: "soup-inspector.endless-best-with-quiz",
+  hard: "soup-inspector.hard-best-with-quiz",
+};
 const byId = id => document.getElementById(id);
 const pauseDialog = byId("break");
 const helpDialog = byId("help");
@@ -13,12 +17,14 @@ const endlessRules = {
   other: "Skip dry dishes, sauces, gravy, cereal in milk, drinks and desserts.",
 };
 let state = "title";
-let endless, level, dishes, index, lives, correct, judged, timeLimit;
+let mode, level, dishes, index, lives, correct, judged, timeLimit, memo;
 let deck, deadline, remaining, frame, nextDish;
-let best = 0;
-try {
-  best = Number(localStorage.getItem(BEST_KEY)) || 0;
-} catch {}
+const best = { endless: 0, hard: 0 };
+for (const key of Object.keys(RECORD_KEYS)) {
+  try {
+    best[key] = Number(localStorage.getItem(RECORD_KEYS[key])) || 0;
+  } catch {}
+}
 
 function shuffle(items) {
   const copy = items.slice();
@@ -30,7 +36,10 @@ function shuffle(items) {
 }
 
 function timeFor(round) {
-  if (round <= SHIFTS.length) return SHIFTS[round - 1].time;
+  if (round <= SHIFTS.length) {
+    const normal = SHIFTS[round - 1].time;
+    return mode === "hard" ? Math.round(normal * 0.6) : normal;
+  }
   return 1000 + 2000 / (1 + 0.2 * (round - SHIFTS.length));
 }
 
@@ -54,13 +63,18 @@ function hearts(element, count) {
   }
 }
 
-function updateRecord() {
-  byId("record").textContent = best ? "Best score · " + best : "Faster every 10 dishes";
+function updateMenu() {
+  const hard = byId("hard-toggle").getAttribute("aria-checked") === "true";
+  byId("switch-word").textContent = hard ? "On" : "Off";
+  byId("start-title").textContent = hard ? "Start hard mode" : "Classic shifts";
+  byId("start-detail").textContent = hard ? "3 shifts · Memo after dish 5" : "3 shifts · 30 dishes · Final quiz";
+  byId("hard-detail").textContent = best.hard ? "40% less time · Best " + best.hard : "40% less time · New rules";
+  byId("record").textContent = best.endless ? "Best score · " + best.endless : "Faster every 10 dishes";
 }
 
-function startRun(isEndless) {
+function startRun(selectedMode) {
   adBreaks.resetRun();
-  endless = isEndless;
+  mode = selectedMode;
   level = 1;
   lives = LIVES;
   correct = judged = 0;
@@ -68,9 +82,37 @@ function startRun(isEndless) {
   prepareRound();
 }
 
+function dealHard(shift, extra, change) {
+  const pool = shuffle(shift.items.concat(extra));
+  const affected = pool.filter(item => item.tag === change.tag);
+  const others = pool.filter(item => item.tag !== change.tag);
+  const same = others.filter(item => item.isSoup === affected[0].isSoup);
+  const opposite = others.filter(item => item.isSoup !== affected[0].isSoup);
+
+  const before = shuffle([affected[0], same[0], same[1], opposite[0], opposite[1]]);
+  const after = shuffle([affected[1], affected[2], same[2], same[3], opposite[2]]);
+  return before.concat(after);
+}
+
+function memoActive() {
+  return memo !== null && index >= MEMO_AFTER;
+}
+
+function currentRules() {
+  if (mode === "endless") return endlessRules;
+  if (memoActive()) return memo;
+  return SHIFTS[level - 1];
+}
+
 function prepareRound() {
   timeLimit = timeFor(level);
-  if (level <= SHIFTS.length) {
+  memo = null;
+  index = 0;
+  if (mode === "hard") {
+    const { extra, memos } = HARD_SHIFTS[level - 1];
+    memo = memos[Math.floor(Math.random() * memos.length)];
+    dishes = dealHard(SHIFTS[level - 1], extra, memo);
+  } else if (level <= SHIFTS.length) {
     dishes = shuffle(SHIFTS[level - 1].items);
   } else {
     if (!deck.length) {
@@ -79,12 +121,14 @@ function prepareRound() {
     }
     dishes = deck.splice(0, 10);
   }
-  index = 0;
+  const endless = mode === "endless";
   if (endless && level > 1) return promote();
-  const rules = endless ? endlessRules : SHIFTS[level - 1];
+  const rules = currentRules();
   state = "book";
-  byId("chapter").textContent = endless ? "Endless rulebook" : "Rulebook · Shift " + level + " of " + SHIFTS.length;
+  const chapter = memo ? "Hard mode" : "Rulebook";
+  byId("chapter").textContent = endless ? "Endless rulebook" : chapter + " · Shift " + level + " of " + SHIFTS.length;
   byId("chapter-title").textContent = rules.title;
+  byId("memo-warning").hidden = !memo;
   byId("batch").textContent = endless ? "10 per level" : dishes.length + " dishes";
   byId("speed").textContent = seconds(timeLimit) + (endless ? " to start" : " each");
   hearts(byId("available"), lives);
@@ -120,11 +164,33 @@ function promote() {
 function beginRound() {
   if (state !== "book" && state !== "advance") return;
   cancelAnimationFrame(frame);
+  const endless = mode === "endless";
   byId("unit").textContent = endless ? "Level" : "Shift";
   byId("level").textContent = endless ? level : level + "/" + SHIFTS.length;
   byId("checks").replaceChildren(...dishes.map(() => document.createElement("span")));
+  byId("desk-rule").hidden = !memo;
+  byId("desk-rule").textContent = memo ? "Hard mode · Memo after dish 5" : "";
+  byId("desk-rule").classList.remove("active");
   show("shift");
   updateScore();
+  serve();
+}
+
+function showMemo() {
+  state = "memo";
+  byId("memo-number").textContent = "Shift " + level + " · Dishes 6–10";
+  byId("memo-title").textContent = memo.notice;
+  byId("memo-soup").textContent = memo.soup;
+  byId("memo-other").textContent = memo.other;
+  show("memo");
+  byId("accept-memo").focus({ preventScroll: true });
+}
+
+function acceptMemo() {
+  if (state !== "memo" || document.hidden) return;
+  byId("desk-rule").textContent = memo.notice;
+  byId("desk-rule").classList.add("active");
+  show("shift");
   serve();
 }
 
@@ -168,7 +234,9 @@ function judge(choice) {
   state = "feedback";
   cancelAnimationFrame(frame);
   const expired = choice === null || performance.now() >= deadline;
-  const answer = dishes[index].isSoup;
+  const item = dishes[index];
+  const changed = memoActive() && item.tag === memo.tag;
+  const answer = changed ? !item.isSoup : item.isSoup;
   const right = !expired && choice === answer;
   judged++;
   if (right) correct++;
@@ -185,15 +253,16 @@ function judge(choice) {
   byId("verdict").className = stamp.className;
   byId("verdict").textContent = right
     ? "Correct! +" + POINTS + " points"
-    : (expired ? "Time’s up" : "Wrong") + " · " + (answer ? "It’s soup" : "It’s not soup") + " · −1 life";
+    : (changed ? "Memo" : expired ? "Time’s up" : "Wrong") + " · " + (answer ? "It’s soup" : "It’s not soup") + " · −1 life";
   byId("pause").disabled = true;
   byId("shift").classList.add("judged");
 
   nextDish = setTimeout(() => {
     if (lives === 0) return finish();
     index++;
+    if (memo && index === MEMO_AFTER) return showMemo();
     if (index < dishes.length) return serve();
-    if (endless || !adBreaks.enabled) return completeRound();
+    if (mode === "endless" || !adBreaks.enabled) return completeRound();
     state = "ad";
     byId("ad-shift").textContent = "Shift " + level + " cleared";
     byId("ad-score").textContent = correct * POINTS + " pts";
@@ -201,11 +270,11 @@ function judge(choice) {
     byId("ad-next").textContent = level === SHIFTS.length ? "Next up · Final quiz" : "Next up · Shift " + (level + 1);
     show("commercial");
     adBreaks.play(completeRound);
-  }, right ? (endless ? 390 : 520) : 1000);
+  }, right ? (mode === "endless" ? 390 : 520) : 1000);
 }
 
 function completeRound() {
-  if (!endless && level === SHIFTS.length) return finish();
+  if (mode !== "endless" && level === SHIFTS.length) return finish();
   level++;
   prepareRound();
 }
@@ -219,23 +288,25 @@ function finish() {
 function finalScore(quizCorrect) {
   state = "result";
   const total = correct * POINTS + quizCorrect * QUIZ_POINTS;
-  byId("rank").textContent = rankFor(total);
-  byId("outcome").textContent = endless ? "Endless · Level " + level + " · Out of lives"
-    : lives ? "Classic · All three shifts passed!" : "Classic · Out of lives in shift " + level;
+  const hard = mode === "hard";
+  byId("rank").textContent = rankFor(total, hard);
+  const label = hard ? "Hard mode" : "Classic";
+  byId("outcome").textContent = mode === "endless" ? "Endless · Level " + level + " · Out of lives"
+    : label + (lives ? " · All three shifts passed!" : " · Out of lives in shift " + level);
   byId("correct").textContent = correct + " / " + judged;
   byId("stamp-points").textContent = correct * POINTS;
   byId("quiz-correct").textContent = quizCorrect + " / " + QUIZ_LENGTH;
   byId("quiz-points").textContent = "+" + quizCorrect * QUIZ_POINTS;
   byId("points").textContent = total;
-  byId("best").hidden = !endless;
-  if (endless) {
-    const record = total > best;
+  byId("best").hidden = !RECORD_KEYS[mode];
+  if (RECORD_KEYS[mode]) {
+    const record = total > best[mode];
     if (record) {
-      best = total;
-      try { localStorage.setItem(BEST_KEY, String(best)); } catch {}
-      updateRecord();
+      best[mode] = total;
+      try { localStorage.setItem(RECORD_KEYS[mode], String(total)); } catch {}
+      updateMenu();
     }
-    byId("best").textContent = (record ? "New best" : "Personal best") + " · " + best + " pts";
+    byId("best").textContent = (record ? "New best" : "Personal best") + " · " + best[mode] + " pts";
   }
   show("result");
   byId("retry").focus({ preventScroll: true });
@@ -247,7 +318,7 @@ function pause() {
   if (remaining <= 0) return judge(null);
   state = "paused";
   cancelAnimationFrame(frame);
-  const rules = endless ? endlessRules : SHIFTS[level - 1];
+  const rules = currentRules();
   byId("reminder").textContent = rules.soup + " " + rules.other;
   pauseDialog.showModal();
 }
@@ -264,13 +335,19 @@ function mainMenu() {
   state = "title";
   pauseDialog.close();
   show("title");
-  byId(endless ? "endless" : "start").focus({ preventScroll: true });
+  byId(mode === "endless" ? "endless" : "start").focus({ preventScroll: true });
 }
 
-updateRecord();
-byId("start").onclick = () => startRun(false);
-byId("endless").onclick = () => startRun(true);
-byId("retry").onclick = () => startRun(endless);
+const hardToggle = byId("hard-toggle");
+hardToggle.onclick = () => {
+  hardToggle.setAttribute("aria-checked", hardToggle.getAttribute("aria-checked") !== "true");
+  updateMenu();
+};
+updateMenu();
+byId("start").onclick = () => startRun(hardToggle.getAttribute("aria-checked") === "true" ? "hard" : "classic");
+byId("endless").onclick = () => startRun("endless");
+byId("retry").onclick = () => startRun(mode);
+byId("accept-memo").onclick = acceptMemo;
 byId("begin").onclick = byId("skip").onclick = beginRound;
 byId("home").onclick = byId("quit").onclick = byId("back").onclick = mainMenu;
 byId("instructions").onclick = () => helpDialog.showModal();

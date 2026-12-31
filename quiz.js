@@ -123,7 +123,9 @@ function startQuiz(seen, baseScore, onFinish) {
   drawQuestion();
 }
 
-function rankFor(total) {
+function rankFor(total, hard = false) {
+  if (hard && total === 400) return "Supreme Soup Justice";
+  if (hard && total >= 350) return "Minister of Memos";
   if (total >= 400) return "Lord of the Ladle";
   if (total >= 350) return "Soup-erintendent";
   if (total >= 300) return "Chief Broth Officer";
