@@ -1,16 +1,26 @@
 "use strict";
 
-const ITEM_TIME = 4000;
 const LIVES = 3;
 const POINTS = 10;
+const COUNTDOWN = 2200;
+const BEST_KEY = "soup-inspector.endless-best";
 const byId = id => document.getElementById(id);
-const screens = ["title", "shift", "result"];
 const pauseDialog = byId("break");
 const helpDialog = byId("help");
-
+const endlessRules = {
+  title: "Endless challenge",
+  soup: "Named soups, anything in broth, gazpacho and borscht all count.",
+  other: "Skip dry dishes, sauces, gravy, cereal in milk, drinks and desserts.",
+};
 let state = "title";
-let dishes, index, lives, correct;
-let deadline, remaining, frame, nextDish;
+let endless, level, dishes, index, lives, correct, judged, timeLimit;
+let deck, deadline, remaining, frame, nextDish;
+let best = 0;
+try {
+  best = Number(localStorage.getItem(BEST_KEY)) || 0;
+} catch {
+  // Keep a session record when local storage is unavailable.
+}
 
 function shuffle(items) {
   const copy = items.slice();
@@ -21,8 +31,20 @@ function shuffle(items) {
   return copy;
 }
 
+function timeFor(round) {
+  if (round <= SHIFTS.length) return SHIFTS[round - 1].time;
+  // Approach one second per dish without ever running the clock down to zero.
+  return 1000 + 2000 / (1 + 0.2 * (round - SHIFTS.length));
+}
+
+function seconds(time) {
+  return Number((time / 1000).toFixed(2)) + "s";
+}
+
 function show(screen) {
-  for (const id of screens) byId(id).hidden = id !== screen;
+  for (const section of document.querySelectorAll("main > section")) {
+    section.hidden = section.id !== screen;
+  }
 }
 
 function hearts(element, count) {
@@ -35,10 +57,75 @@ function hearts(element, count) {
   }
 }
 
-function startShift() {
-  dishes = shuffle(ITEMS);
+function updateRecord() {
+  byId("record").textContent = best ? "Best score · " + best : "Faster every 10 dishes";
+}
+
+function startRun(isEndless) {
+  endless = isEndless;
+  level = 1;
   lives = LIVES;
-  correct = index = 0;
+  correct = judged = 0;
+  deck = [];
+  prepareRound();
+}
+
+function prepareRound() {
+  timeLimit = timeFor(level);
+  if (level <= SHIFTS.length) {
+    dishes = shuffle(SHIFTS[level - 1].items);
+  } else {
+    // Deal every dish once per 30, avoiding a repeat across two shuffles.
+    if (!deck.length) {
+      deck = shuffle(ITEMS);
+      if (deck[0] === dishes.at(-1)) [deck[0], deck[1]] = [deck[1], deck[0]];
+    }
+    dishes = deck.splice(0, 10);
+  }
+  index = 0;
+  if (endless && level > 1) return promote();
+  const rules = endless ? endlessRules : SHIFTS[level - 1];
+  state = "book";
+  byId("chapter").textContent = endless ? "Endless rulebook" : "Rulebook · Shift " + level + " of " + SHIFTS.length;
+  byId("chapter-title").textContent = rules.title;
+  byId("batch").textContent = endless ? "10 per level" : dishes.length + " dishes";
+  byId("speed").textContent = seconds(timeLimit) + (endless ? " to start" : " each");
+  hearts(byId("available"), lives);
+  byId("yes-rule").textContent = rules.soup;
+  byId("no-rule").textContent = rules.other;
+  byId("begin-label").textContent = endless ? "Start level 1" : "Start shift " + level;
+  byId("back").textContent = level === 1 ? "Main menu" : "End run";
+  show("book");
+  byId("begin").focus({ preventScroll: true });
+}
+
+function promote() {
+  state = "advance";
+  byId("cleared").textContent = "Level " + (level - 1) + " cleared";
+  byId("next-level").textContent = "Level " + level;
+  byId("pace").textContent = seconds(timeLimit) + " per dish · " + correct * POINTS + " points";
+  byId("hint").textContent = level === 2 ? "Look for broth. Sauce and gravy don’t count."
+    : level === 3 ? "Gazpacho and borscht count as soup."
+    : "All three menus are in play.";
+  hearts(byId("carry"), lives);
+  show("advance");
+  byId("skip").focus({ preventScroll: true });
+  deadline = performance.now() + COUNTDOWN;
+  function countdown() {
+    const left = Math.max(0, deadline - performance.now());
+    byId("countdown").style.transform = "scaleX(" + left / COUNTDOWN + ")";
+    if (left === 0) beginRound();
+    else frame = requestAnimationFrame(countdown);
+  }
+  countdown();
+}
+
+function beginRound() {
+  if (state !== "book" && state !== "advance") return;
+  cancelAnimationFrame(frame);
+  byId("unit").textContent = endless ? "Level" : "Shift";
+  byId("level").textContent = endless ? level : level + "/" + SHIFTS.length;
+  byId("checks").replaceChildren(...dishes.map(() => document.createElement("span")));
   show("shift");
   updateScore();
   serve();
@@ -52,6 +139,7 @@ function updateScore() {
 function serve() {
   const item = dishes[index];
   byId("number").textContent = (index + 1) + " / " + dishes.length;
+  byId("checks").children[index].className = "current";
   byId("emoji").textContent = item.emoji;
   byId("name").textContent = item.name;
   byId("verdict").textContent = "Is it soup?";
@@ -59,7 +147,7 @@ function serve() {
   byId("stamp").hidden = true;
   byId("pause").disabled = false;
   byId("shift").classList.remove("judged");
-  runClock(ITEM_TIME);
+  runClock(timeLimit);
   if (document.hidden) pause();
 }
 
@@ -71,8 +159,8 @@ function runClock(duration) {
 
 function tick() {
   const left = Math.max(0, deadline - performance.now());
-  byId("fill").style.transform = "scaleX(" + left / ITEM_TIME + ")";
-  byId("fill").classList.toggle("urgent", left <= 1000);
+  byId("fill").style.transform = "scaleX(" + left / timeLimit + ")";
+  byId("fill").classList.toggle("urgent", left <= Math.min(1000, timeLimit * .4));
   byId("clock").textContent = (Math.ceil(left / 100) / 10).toFixed(1) + "s";
   if (left === 0) judge(null);
   else frame = requestAnimationFrame(tick);
@@ -85,10 +173,14 @@ function judge(choice) {
   const expired = choice === null || performance.now() >= deadline;
   const answer = dishes[index].isSoup;
   const right = !expired && choice === answer;
+  judged++;
   if (right) correct++;
   else lives--;
   updateScore();
 
+  const mark = byId("checks").children[index];
+  mark.className = right ? "hit" : "miss";
+  mark.textContent = right ? "✓" : "×";
   const stamp = byId("stamp");
   stamp.textContent = right ? "Correct!" : expired ? "Time’s up!" : "Wrong!";
   stamp.className = right ? "good" : "bad";
@@ -101,21 +193,45 @@ function judge(choice) {
   byId("shift").classList.add("judged");
 
   nextDish = setTimeout(() => {
+    if (lives === 0) return finish();
     index++;
-    if (lives === 0 || index === dishes.length) finish();
-    else serve();
-  }, right ? 540 : 1100);
+    if (index < dishes.length) return serve();
+    if (!endless && level === SHIFTS.length) return finish();
+    level++;
+    prepareRound();
+  }, right ? (endless ? 390 : 520) : 1000);
 }
 
 function finish() {
   state = "result";
-  byId("outcome").textContent = lives ? "Shift passed!" : "Out of lives!";
+  const total = correct * POINTS;
+  byId("report").textContent = endless ? "Endless · Level " + level : "Shift " + level + " of " + SHIFTS.length;
+  byId("outcome").textContent = lives ? "All shifts passed!" : "Out of lives!";
   byId("outcome").className = lives ? "good" : "bad";
-  byId("message").textContent = !lives ? "The ladle has been confiscated."
-    : correct === dishes.length ? "Flawless. The broth is in good hands." : "You get to keep the ladle.";
-  byId("correct").textContent = correct + " / " + index;
-  byId("points").textContent = correct * POINTS;
-  hearts(byId("left"), lives);
+  byId("correct").textContent = correct + " / " + judged;
+  byId("points").textContent = total;
+  const last = byId("last-value");
+  last.className = "";
+  last.removeAttribute("role");
+  last.removeAttribute("aria-label");
+  if (endless) {
+    const record = total > best;
+    if (record) {
+      best = total;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch {}
+      updateRecord();
+    }
+    byId("message").textContent = record ? "New best! You’ve earned the golden ladle." : "The broth waits for no one.";
+    byId("last-label").textContent = "Best";
+    last.textContent = best;
+  } else {
+    byId("message").textContent = !lives ? "The ladle has been confiscated."
+      : correct === ITEMS.length ? "Flawless. The broth is in good hands." : "You get to keep the ladle.";
+    byId("last-label").textContent = "Lives";
+    last.className = "hearts";
+    last.setAttribute("role", "img");
+    hearts(last, lives);
+  }
   show("result");
   byId("retry").focus({ preventScroll: true });
 }
@@ -126,6 +242,8 @@ function pause() {
   if (remaining <= 0) return judge(null);
   state = "paused";
   cancelAnimationFrame(frame);
+  const rules = endless ? endlessRules : SHIFTS[level - 1];
+  byId("reminder").textContent = rules.soup + " " + rules.other;
   pauseDialog.showModal();
 }
 
@@ -141,14 +259,15 @@ function mainMenu() {
   state = "title";
   pauseDialog.close();
   show("title");
-  byId("start").focus({ preventScroll: true });
+  byId(endless ? "endless" : "start").focus({ preventScroll: true });
 }
 
-byId("count").textContent = ITEMS.length;
-byId("seconds").textContent = ITEM_TIME / 1000;
-hearts(document.querySelector(".brief .hearts"), LIVES);
-byId("start").onclick = byId("retry").onclick = startShift;
-byId("home").onclick = byId("quit").onclick = mainMenu;
+updateRecord();
+byId("start").onclick = () => startRun(false);
+byId("endless").onclick = () => startRun(true);
+byId("retry").onclick = () => startRun(endless);
+byId("begin").onclick = byId("skip").onclick = beginRound;
+byId("home").onclick = byId("quit").onclick = byId("back").onclick = mainMenu;
 byId("instructions").onclick = () => helpDialog.showModal();
 byId("got-it").onclick = () => helpDialog.close();
 byId("soup").onclick = () => judge(true);
@@ -161,14 +280,15 @@ pauseDialog.oncancel = event => {
 };
 
 document.addEventListener("keydown", event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.isComposing) return;
   if (state !== "playing") return;
+  const choice = stampFor(event.key);
   if (event.key === "Escape") {
     event.preventDefault();
     pause();
-  } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+  } else if (choice !== null) {
     event.preventDefault();
-    judge(event.key === "ArrowLeft");
+    judge(choice);
   }
 });
 document.addEventListener("visibilitychange", () => {

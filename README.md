@@ -1,15 +1,40 @@
-# Soup Inspector · Phase 1
+# Soup Inspector · Phase 2
 
-Open `index.html` in a browser and choose **Start shift**. All files work locally. No server or install is needed.
+Open `index.html` directly. No install, server or internet connection is needed. To preview changes while editing the full project, use the launcher in the parent folder and visit [Phase 2](http://127.0.0.1:5500/p2/).
 
-Inspect 10 dishes. Stamp soups with **←** and everything else with **→**, or tap the matching button. You have 4 seconds per dish. Each correct call earns 10 points. Each mistake or timeout costs one of three lives. Finish with at least one life to pass.
+## At the desk
 
-## Playtest
+Read the name before stamping. Two dishes can share an emoji. Each correct answer earns 10 points. A wrong call or timeout costs a life. You have three lives across the entire run.
 
-- **Perfect shift** — Stamp all five named soups as SOUP and the other five dishes as NOT SOUP. Expect 100 points and three lives.
-- **Mistake** — Choose the wrong stamp once. Check that you lose one life and see the correct ruling. Finish the other nine correctly for 90 points.
-- **Timeout** — Leave three dishes unanswered. The shift should end as soon as the third life is lost.
-- **Replay** — Play again. Check for a fresh four-second timer, three lives, zero points and a shuffled line-up.
-- **Pause** — Press Escape or tap pause. Resume to continue the same dish with the time you had left.
+| Action | Default key | Always available |
+| --- | --- | --- |
+| Soup | A | Left arrow or green button |
+| Not soup | D | Right arrow or red button |
+| Pause or resume | Esc | Pause or Resume button |
 
-This version ends with the first shift. Later phases add shifts, ads, a quiz and hard mode.
+Choose **Keybinds** from the menu or pause screen. Select a stamp and press a letter or number. Each key can have only one stamp. Press Escape to cancel a change. The browser remembers your keys and best finished Endless score when local storage is available.
+
+## Classic shifts
+
+Read the rulebook before each shift. The timer starts when you select **Start shift**.
+
+| Shift | Dishes | Seconds each | What counts as soup |
+| --- | --- | --- | --- |
+| The usuals | 10 | 4 | Named soups |
+| Where’s the broth? | 10 | 3.5 | Broth and dishes served in broth |
+| Cold cases | 10 | 3 | Named soups, gazpacho and borscht |
+
+Survive all three shifts to win. A perfect run earns 300 points.
+
+## Endless challenge
+
+The first three levels use the Classic menus. A new level starts automatically every ten dishes. From level 4 onward, the game shuffles all 30 dishes and deals ten per level until all 30 are used, then repeats with a fresh shuffle. The same dish never appears twice in a row.
+
+Each level gives you less time. Level 4 allows about 2.67 seconds per dish, level 8 allows 2 seconds and level 18 allows 1.5 seconds. The timer approaches one second. There is no final level. Lose the third life to end the challenge and save the score.
+
+## Quick checks
+
+- Assign S and N. Reload the page and check the key labels. The arrows should still work.
+- Complete one Classic shift. Confirm the next rulebook waits for you and your score carries over.
+- Finish ten Endless dishes with one mistake. Level 2 should start with 90 points and two lives.
+- Lose the last life on a level’s tenth dish. The report should appear instead of another level.
