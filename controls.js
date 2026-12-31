@@ -12,9 +12,7 @@ let listening = null;
 try {
   const stored = localStorage.getItem(bindingStore);
   if (/^[A-Z0-9]{2}$/.test(stored) && stored[0] !== stored[1]) keys = stored.split("");
-} catch {
-  // Private and file-based browsers can disallow storage.
-}
+} catch {}
 
 function drawControls(message = "") {
   document.querySelectorAll("[data-key]").forEach(cap => {

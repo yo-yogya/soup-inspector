@@ -1,13 +1,21 @@
-# Soup Inspector · Phase 3
+# Soup Inspector
 
-Open [index.html](index.html) directly. No install, server or internet connection is needed. For live updates, start the launcher in the parent folder and visit [Phase 3](http://127.0.0.1:5500/p3/).
+Open [index.html](index.html) directly in a browser to play offline. No install, server, or internet connection is needed.
+
+## Final quiz and score
+
+Finish the third Classic shift or lose your last life to start the five-question quiz. Pick one of three answers by clicking, tapping or pressing **1**, **2** or **3**. The game highlights the correct answer and locks in your choice. Press **Enter** or use **Next question** to continue. Choose **See results** after question five.
+
+The quiz starts with questions from real ads you saw during this run. A repeated ad or question counts once. Previews, placeholders, missing ads and incomplete questions never enter the quiz. The game fills the other slots with different questions from the 12 soup facts in [quiz.js](quiz.js). A full Classic run with the default ads gives you one Forkbrella question and four soup questions. Endless and runs that end before the first ad get five soup questions.
+
+Each correct stamp earns 10 points. Each correct quiz answer adds 20 points. Your scorecard shows both subtotals, your quiz result out of five, the combined score and a rank. Get all 30 stamps and five questions right in Classic to earn **400 points** and **Lord of the Ladle**.
 
 ## Add your own ad
 
 1. For a picture, first copy it to `assets/ads/`. A landscape PNG, JPG, WebP or SVG with a simple filename works well. You can also use text alone.
 2. Open [edit-ads.html](edit-ads.html). Select slot 2 or 3, or choose **+ Add slot**.
 3. Type a title and a short message. Typing clears **Placeholder**. Leave **Enabled** checked. For a picture, enter just its filename, including the extension.
-4. Optionally add a question, three choices and the correct choice for the Phase 4 quiz. Only include facts the player can see even if the image is missing.
+4. Optionally add a question, three distinct choices and the correct choice. Put the answer in the ad text so players can find it even if the picture fails to load.
 5. Choose **Download ads.js**. Replace the file named `ads.js` beside the editor with the download. If your browser added a number to the name, rename it to `ads.js`.
 6. Open [preview-ads.html](preview-ads.html) to browse the saved cards with the buttons or the arrow keys. Refresh the game if you opened it offline. Refresh the editor before starting another set of changes.
 
@@ -15,7 +23,7 @@ Edits stay in the editor tab until you download them. The editor does not upload
 
 ## How the rotation works
 
-Classic shows one card after every completed shift, including the last. **Skip ad** unlocks after three seconds. Click, tap or press Enter to continue. Losing the last life goes straight to the report. Endless has no ad breaks.
+Classic shows one card after every completed shift, including the last. **Skip ad** unlocks after three seconds with the tab visible. Click, tap or press Enter to continue. Losing the last life goes straight to the quiz. Endless has no ad breaks.
 
 Cards play in the order listed in [ads.js](ads.js). The rotation continues across replays in the same tab and wraps at the end. A page reload starts with the first enabled card. Turn off **Enabled** to exclude a slot. Turning off every slot removes ad breaks. **Placeholder** displays a “YOUR AD HERE” card.
 
@@ -43,13 +51,13 @@ Read the rulebook before each shift. The timer starts when you select **Start sh
 | Where’s the broth? | 10 | 3.5 | Broth and dishes served in broth |
 | Cold cases | 10 | 3 | Named soups, gazpacho and borscht |
 
-Survive all three shifts to win. A perfect run earns 300 points.
+Survive all three shifts to win. You can earn up to 300 points before the quiz.
 
 ## Endless challenge
 
 The first three levels use the Classic menus. A new level starts automatically every ten dishes. From level 4 onward, the game shuffles all 30 dishes and deals ten per level until all 30 are used, then repeats with a fresh shuffle. The same dish never appears twice in a row.
 
-Each level gives you less time. Level 4 allows about 2.67 seconds per dish, level 8 allows 2 seconds and level 18 allows 1.5 seconds. The timer approaches one second. There is no final level. Lose the third life to end the challenge and save the score.
+Each level gives you less time. Level 4 allows about 2.67 seconds per dish, level 8 allows 2 seconds and level 18 allows 1.5 seconds. The timer approaches one second. There is no final level. After losing your third life, finish the quiz to save the combined score. This record is separate from the earlier stamp-only record.
 
 ## Quick checks
 
@@ -57,4 +65,7 @@ Each level gives you less time. Level 4 allows about 2.67 seconds per dish, leve
 - Complete a Classic shift. Confirm the ad waits three seconds before offering Skip and that your score and lives carry over.
 - Finish all three shifts to see the illustrated sample ad and two empty slots in a fresh game.
 - Finish ten Endless dishes with one mistake. Level 2 should start with 90 points and two lives.
-- Lose the last life on a level’s tenth dish. The report should appear instead of another level.
+- Lose the last life on a level's tenth dish. The quiz should appear immediately.
+- After a full Classic game, play again and lose three lives in the first shift. Confirm that all five questions are soup trivia.
+- Leave only Forkbrella enabled and finish Classic. Three views should still produce only one Forkbrella question.
+- Answer three questions correctly after scoring 100 on stamps. Check for a quiz result of 3 / 5 and a total of 160 points.

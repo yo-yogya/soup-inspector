@@ -8,8 +8,7 @@ const adBreaks = (() => {
   const ads = Array.isArray(window.ADS) ? window.ADS.filter(ad => ad && ad.enabled) : [];
   const seen = [];
   let cursor = 0;
-  let timer;
-  let ready = false;
+  let cancelBreak = () => {};
 
   function localPicture(path) {
     if (typeof path !== "string" || !path) return false;
@@ -52,40 +51,52 @@ const adBreaks = (() => {
   }
 
   function resetRun() {
-    clearTimeout(timer);
-    skip.onclick = null;
-    ready = false;
+    cancelBreak();
     seen.length = 0;
-    // Keep the rotation moving across replays, even with more than three ads.
   }
 
   function play(onSkip) {
     const ad = ads[cursor];
     cursor = (cursor + 1) % ads.length;
-    seen.push(ad);
     render(ad);
+    card.scrollTop = 0;
     skip.hidden = true;
-    ready = false;
     wait.hidden = false;
-    const unlockAt = performance.now() + 3000;
+    let remaining = 3000;
+    let visibleSince = null;
+    let timer;
+
     function countdown() {
-      const left = unlockAt - performance.now();
-      if (left > 0) {
-        wait.textContent = "Skip in " + Math.ceil(left / 1000) + "s";
-        timer = setTimeout(countdown, Math.min(100, Math.ceil(left)));
+      clearTimeout(timer);
+      const now = performance.now();
+      if (visibleSince !== null) remaining -= now - visibleSince;
+      visibleSince = document.hidden ? null : now;
+      wait.textContent = "Skip in " + Math.max(1, Math.ceil(remaining / 1000)) + "s";
+      if (document.hidden) return;
+      if (remaining > 0) {
+        timer = setTimeout(countdown, Math.min(100, Math.ceil(remaining)));
         return;
       }
-      ready = true;
+      document.removeEventListener("visibilitychange", countdown);
       wait.hidden = true;
       skip.hidden = false;
       skip.focus({ preventScroll: true });
     }
-    skip.onclick = () => {
-      if (!ready) return;
-      ready = false;
+    cancelBreak = () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", countdown);
       skip.onclick = null;
+    };
+    skip.onclick = () => {
+      if (skip.hidden || document.hidden) return;
+      cancelBreak();
+      const hasPicture = !!card.querySelector("img:not([hidden])");
+      const hasCopy = card.querySelector("p").textContent.trim() ||
+        (!ad.image && card.querySelector("h2").textContent.trim());
+      if (card.classList.contains("sponsor") && (hasPicture || hasCopy)) seen.push(ad);
       onSkip();
     };
+    document.addEventListener("visibilitychange", countdown);
     countdown();
   }
 

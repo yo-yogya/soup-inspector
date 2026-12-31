@@ -68,11 +68,13 @@ input("form").oninput = event => {
 
 input("export").onclick = () => {
   const invalid = draft.findIndex(ad => !ad.placeholder && (ad.question || ad.options) &&
-    (!ad.question || ad.options?.length !== 3 || !ad.options.every(Boolean) || ![0,1,2].includes(ad.answer)));
+    (!ad.question || ad.options?.length !== 3 || !ad.options.every(Boolean) ||
+      new Set(ad.options.map(choice => choice.trim().toLowerCase().replace(/\s+/g, " "))).size !== 3 ||
+      ![0,1,2].includes(ad.answer)));
   if (invalid !== -1) {
     selectSlot(invalid);
     document.querySelector("details").open = true;
-    input("notice").textContent = "Complete the question and all three choices, or clear all four fields.";
+    input("notice").textContent = "Complete the question and three different choices, or clear all four fields.";
     input("question").focus();
     return;
   }
@@ -82,10 +84,7 @@ input("export").onclick = () => {
     return slot;
   });
   const instructions = [
-    "/* Open edit-ads.html or copy an entry below and give it a unique id.",
-    " * Set enabled to true and placeholder to false to show the ad.",
-    " * Use a local assets/ads/ image or an empty string for text only.",
-    " * Optional quiz answers use 0, 1 or 2. Preview with preview-ads.html. */",
+    "/* Edit directly or use edit-ads.html to regenerate this file. */",
   ];
   const file = instructions.join("\n") + "\nvar ADS = " + JSON.stringify(entries, null, 2) + ";\n";
   const link = document.createElement("a");
@@ -93,7 +92,7 @@ input("export").onclick = () => {
   link.download = "ads.js";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  input("notice").textContent = "Replace the ads.js in this phase with your download, then refresh the game.";
+  input("notice").textContent = "Replace ads.js with your download, then refresh the game.";
 };
 
 if (draft.length) selectSlot(0);

@@ -3,7 +3,7 @@
 const LIVES = 3;
 const POINTS = 10;
 const COUNTDOWN = 2200;
-const BEST_KEY = "soup-inspector.endless-best";
+const BEST_KEY = "soup-inspector.endless-best-with-quiz";
 const byId = id => document.getElementById(id);
 const pauseDialog = byId("break");
 const helpDialog = byId("help");
@@ -18,9 +18,7 @@ let deck, deadline, remaining, frame, nextDish;
 let best = 0;
 try {
   best = Number(localStorage.getItem(BEST_KEY)) || 0;
-} catch {
-  // Keep a session record when local storage is unavailable.
-}
+} catch {}
 
 function shuffle(items) {
   const copy = items.slice();
@@ -33,7 +31,6 @@ function shuffle(items) {
 
 function timeFor(round) {
   if (round <= SHIFTS.length) return SHIFTS[round - 1].time;
-  // Approach one second per dish without ever running the clock down to zero.
   return 1000 + 2000 / (1 + 0.2 * (round - SHIFTS.length));
 }
 
@@ -76,7 +73,6 @@ function prepareRound() {
   if (level <= SHIFTS.length) {
     dishes = shuffle(SHIFTS[level - 1].items);
   } else {
-    // Deal every dish once per 30, avoiding a repeat across two shuffles.
     if (!deck.length) {
       deck = shuffle(ITEMS);
       if (deck[0] === dishes.at(-1)) [deck[0], deck[1]] = [deck[1], deck[0]];
@@ -202,7 +198,7 @@ function judge(choice) {
     byId("ad-shift").textContent = "Shift " + level + " cleared";
     byId("ad-score").textContent = correct * POINTS + " pts";
     hearts(byId("ad-lives"), lives);
-    byId("ad-next").textContent = level === SHIFTS.length ? "Next up · Shift report" : "Next up · Shift " + (level + 1);
+    byId("ad-next").textContent = level === SHIFTS.length ? "Next up · Final quiz" : "Next up · Shift " + (level + 1);
     show("commercial");
     adBreaks.play(completeRound);
   }, right ? (endless ? 390 : 520) : 1000);
@@ -215,17 +211,23 @@ function completeRound() {
 }
 
 function finish() {
+  state = "quiz";
+  show("quiz");
+  startQuiz(adBreaks.seen, correct * POINTS, finalScore);
+}
+
+function finalScore(quizCorrect) {
   state = "result";
-  const total = correct * POINTS;
-  byId("report").textContent = endless ? "Endless · Level " + level : "Shift " + level + " of " + SHIFTS.length;
-  byId("outcome").textContent = lives ? "All shifts passed!" : "Out of lives!";
-  byId("outcome").className = lives ? "good" : "bad";
+  const total = correct * POINTS + quizCorrect * QUIZ_POINTS;
+  byId("rank").textContent = rankFor(total);
+  byId("outcome").textContent = endless ? "Endless · Level " + level + " · Out of lives"
+    : lives ? "Classic · All three shifts passed!" : "Classic · Out of lives in shift " + level;
   byId("correct").textContent = correct + " / " + judged;
+  byId("stamp-points").textContent = correct * POINTS;
+  byId("quiz-correct").textContent = quizCorrect + " / " + QUIZ_LENGTH;
+  byId("quiz-points").textContent = "+" + quizCorrect * QUIZ_POINTS;
   byId("points").textContent = total;
-  const last = byId("last-value");
-  last.className = "";
-  last.removeAttribute("role");
-  last.removeAttribute("aria-label");
+  byId("best").hidden = !endless;
   if (endless) {
     const record = total > best;
     if (record) {
@@ -233,16 +235,7 @@ function finish() {
       try { localStorage.setItem(BEST_KEY, String(best)); } catch {}
       updateRecord();
     }
-    byId("message").textContent = record ? "New best! You’ve earned the golden ladle." : "The broth waits for no one.";
-    byId("last-label").textContent = "Best";
-    last.textContent = best;
-  } else {
-    byId("message").textContent = !lives ? "The ladle has been confiscated."
-      : correct === ITEMS.length ? "Flawless. The broth is in good hands." : "You get to keep the ladle.";
-    byId("last-label").textContent = "Lives";
-    last.className = "hearts";
-    last.setAttribute("role", "img");
-    hearts(last, lives);
+    byId("best").textContent = (record ? "New best" : "Personal best") + " · " + best + " pts";
   }
   show("result");
   byId("retry").focus({ preventScroll: true });

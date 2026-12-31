@@ -284,7 +284,7 @@ header, .timer, .choices, dl, .example {
 }
 .progress { width: 100%; justify-content: space-between; }
 #checks { gap: .3rem; }
-#checks span {
+#checks span, #q-progress span {
   display: grid;
   place-items: center;
   width: 1.17rem;
@@ -294,9 +294,9 @@ header, .timer, .choices, dl, .example {
   font: bold .94rem/1 Arial, sans-serif;
   color: white;
 }
-#checks .current { background: var(--gold); border: .14rem solid var(--ink); }
-#checks .hit { background: var(--green); }
-#checks .miss { background: var(--red); }
+:is(#checks, #q-progress) .current { background: var(--gold); border: .14rem solid var(--ink); }
+:is(#checks, #q-progress) .hit { background: var(--green); }
+:is(#checks, #q-progress) .miss { background: var(--red); }
 .dish { position: relative; display: grid; place-items: center; }
 .plate {
   width: 14rem;
@@ -367,7 +367,7 @@ kbd {
 kbd:last-child { font-size: 1.2rem; }
 .judged .choices { pointer-events: none; opacity: .67; }
 
-/* Automatic break between endless levels */
+/* Level break */
 .promotion h2 {
   margin-block: .45rem .85rem;
   font-size: 3.45rem;
@@ -382,7 +382,7 @@ kbd:last-child { font-size: 1.2rem; }
 #skip:focus-visible { outline-offset: -.15rem; }
 #skip .play { font-size: .75rem; border-width: .4rem 0 .4rem .58rem; }
 
-/* Commercial break and the standalone ad preview */
+/* Ad break */
 #commercial { gap: .7rem; }
 #ad-status {
   letter-spacing: .04em;
@@ -487,9 +487,92 @@ kbd:last-child { font-size: 1.2rem; }
   #skip-ad, .ad-wait { min-height: 4.5rem; }
 }
 
-/* Shift report and dialogs */
-#result .mascot { width: 66%; }
-#result h2 { font-size: 2.15rem; text-transform: uppercase; }
+/* Quiz */
+#quiz, #result { gap: .7rem; }
+.quiz-stats, #q-progress, .scorecard dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.quiz-stats {
+  width: 100%;
+  font: bold max(13px, 1.08rem) "Courier New", monospace;
+  text-transform: uppercase;
+  padding: .5rem 0 1.1rem;
+  border-bottom: .13rem dashed #c7915f;
+}
+#q-progress { gap: .38rem; }
+.quiz-prompt { width: 100%; overflow-wrap: anywhere; }
+#q-source {
+  display: inline-block;
+  padding: .32rem .8rem;
+  font: bold max(12px, .9rem) "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #194f3f;
+  background: #9ae6bf;
+  border-radius: 2rem;
+}
+#q-source.recall { background: #ffce51; color: var(--ink); }
+#question {
+  margin: .75rem auto 0;
+  font-size: 1.85rem;
+  text-wrap: balance;
+  outline: none;
+}
+#answers { display: grid; gap: .85rem; width: 100%; }
+#answers button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 1.5rem;
+  gap: .9rem;
+  padding: .7rem 1rem;
+  border: var(--line) solid var(--ink);
+  border-radius: .85rem;
+  background: #fffdf1;
+  text-align: left;
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  font-size: max(16px, 1.28rem);
+  font-weight: bold;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  min-height: max(48px, 3.9rem);
+  box-shadow: 0 .22rem var(--ink);
+}
+#answers button:enabled:is(:hover,:focus-visible) { background: #ffe7a0; }
+#answers button:active:enabled { transform: translateY(.18rem); box-shadow: none; }
+#answers button:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+#answers button.right { background: #80dcb4; }
+#answers button.wrong { background: #ff9675; }
+#answers .right::after, #answers .wrong::after { text-align: right; font: bold 1.65rem/1 Arial,sans-serif; }
+#answers .right::after { content: "✓"; }
+#answers .wrong::after { content: "×"; }
+#answers kbd { width: 2.1rem; height: 2rem; font-size: max(13px, 1.1rem); }
+.quiz-actions {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  min-height: 6.7rem;
+  padding-bottom: .55rem;
+}
+#q-feedback { font-weight: bold; font-size: max(14px, 1.08rem); }
+#next-question { margin-top: .55rem; font-size: 1.22rem; min-height: max(44px, 3.38rem); }
+
+/* Final score */
+.award, .scorecard { width: 100%; }
+.award img { width: 61%; }
+#rank { font-size: 2.05rem; color: var(--green); margin: .35rem auto; text-wrap: balance; }
+#outcome { font-weight: bold; }
+.scorecard dl { display: grid; grid-template-columns: 1fr; gap: .65rem; padding: 1rem .45rem; }
+.scorecard dt { display: grid; grid-template-columns: 8ch auto; text-align: left; font-size: 1.12rem; letter-spacing: .04em; }
+.scorecard dt span { color: #794937; letter-spacing: 0; }
+.scorecard dd { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.scorecard .total { border-top: .12rem dashed #c7915f; margin-top: .2rem; padding-top: .75rem; }
+.total dt { font-size: 1.35rem; }
+.total dd { font-size: 2.08rem; color: var(--red); }
+#best { font-weight: bold; margin-top: .6rem; color: var(--green); }
+
+/* Dialogs */
 p, .example { font-size: max(15px, 1.06rem); line-height: 1.45; }
 dl { border-block: .13rem dashed #c7915f; padding: 1rem .3rem; }
 dl div { display: grid; justify-items: center; gap: .5rem; }
@@ -557,7 +640,7 @@ dialog p { text-align: left; margin: 1rem 0; }
   .choices button { gap: .3rem; font-size: 1.4rem; }
   .mode { font-size: 1.39rem; }
   #checks { gap: .2rem; }
-  #result h2 { font-size: 1.9rem; }
+  #rank { font-size: 1.9rem; }
   .heading img { width: 10rem; }
   .heading h2 { font-size: 1.9rem; }
 }
@@ -590,7 +673,17 @@ dialog p { text-align: left; margin: 1rem 0; }
   #book .actions { grid-column: 1 / -1; flex-direction: row; gap: 2rem; }
   #book .primary { width: 50%; }
   #advance .mascot { grid-row: 2 / 4; width: 100%; }
-  #result .mascot { grid-row: 2 / 7; width: 108%; }
+  #result .award { grid-row: 2 / 4; }
+  #result .award img { width: 90%; }
+  #result .scorecard { padding-top: .35rem; }
+  #outcome, #best { font-size: 13px; }
+  #quiz { grid-template-rows: auto auto 1fr; }
+  .quiz-stats { grid-column: 1 / -1; padding-block: .25rem .55rem; }
+  #answers { grid-column: 2; grid-row: 3 / 5; }
+  #answers button { min-height: 5rem; font-size: 15px; }
+  .quiz-actions { grid-column: 1; min-height: 6rem; }
+  #next-question { width: 100%; }
+  #question { font-size: 1.68rem; }
   .brief { font-size: 1.2rem; }
   .primary { min-height: 4.5rem; }
   #shift { padding-bottom: .8rem; }
@@ -598,7 +691,7 @@ dialog p { text-align: left; margin: 1rem 0; }
   .plate { width: clamp(13rem, 43svh, 17rem); }
   #name { margin: 0; }
   .choices button { min-height: 5rem; }
-  #result h2 { font-size: 2.05rem; }
+  #rank { font-size: 1.88rem; }
   dl { padding-block: .5rem; }
   #help, #settings, #break { width: 48rem; padding: 1.6rem 2rem; }
   #help h2, #settings h2 { display: none; }
@@ -607,4 +700,16 @@ dialog p { text-align: left; margin: 1rem 0; }
   #settings .primary, #settings .link { display: inline-flex; width: 45%; }
   #settings .primary, #help .primary { margin-top: 0; }
   #binding-note { min-height: 1.3em; }
+}
+@media (max-aspect-ratio: 3/4) {
+  #q-progress span { width: 1.32rem; height: 1.32rem; font-size: 1.15rem; }
+  #question { font-size: 2.1rem; }
+  #answers { gap: 1.1rem; }
+  #answers button { min-height: 5.25rem; }
+  .quiz-actions { min-height: 8rem; }
+  #next-question { font-size: 1.38rem; }
+  .scorecard dt { font-size: 1.28rem; }
+  .scorecard dd { font-size: 1.55rem; }
+  .scorecard .total dd { font-size: 2.18rem; }
+  .award img { width: 76%; }
 }

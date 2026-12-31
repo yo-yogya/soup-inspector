@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 200" fill="none" stroke="#371e19" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+  <defs>
+    <path id="star" fill="#ffc330" stroke-width="4" d="M0-16Q2-3 12 0 2 3 0 16-2 3-12 0-2-3 0-16Z"/>
+    <g id="laurel" fill="#67bf86" stroke-width="4">
+      <path d="M132 158Q61 144 56 73" fill="none"/>
+      <path d="M60 87Q39 70 52 43q22 19 8 44ZM66 108Q35 106 28 82q28-1 38 26ZM67 108q-5-28 16-40 9 25-16 40ZM84 132q-29 8-44-10 27-10 44 10ZM86 130q-14-24 2-40 13 24-2 40ZM111 151q-26 17-44 1 13-14 44-1ZM113 150q-23-18-17-37 18 7 17 37Z"/>
+    </g>
+    <g id="tail">
+      <path d="M135 111l-29 68 32-9 16 23 23-71Z" fill="#f55535"/>
+      <path d="m146 137-10 25" stroke="#ffba58" stroke-width="7"/>
+    </g>
+  </defs>
+  <use href="#laurel"/>
+  <use href="#laurel" transform="translate(350 0) scale(-1 1)"/>
+  <use href="#tail"/>
+  <use href="#tail" transform="translate(350 0) scale(-1 1)"/>
+  <use href="#star" x="94" y="34"/>
+  <use href="#star" x="255" y="28"/>
+  <use href="#star" transform="translate(22 48) scale(.6)"/>
+  <use href="#star" transform="translate(326 50) scale(.6)"/>
+  <circle cx="175" cy="82" r="74" fill="#db791d"/>
+  <circle cx="175" cy="77" r="72" fill="#ffbf24"/>
+  <path d="M114 69q5-40 48-51m15-1h5m55 56q4 32-23 51" stroke="#fff1a1" stroke-width="6"/>
+  <circle cx="175" cy="77" r="54" fill="#ffde66" stroke-width="4"/>
+  <path d="M157 103v9q18 6 36 0v-9Z" fill="#e6442f"/>
+  <path d="M137 73q3 35 38 35t38-35Z" fill="#fff9db"/>
+  <ellipse cx="175" cy="73" rx="38" ry="8" fill="#ff7f2a"/>
+  <path d="M158 54q5-5 0-10m17 10q7-6 0-14m17 14q5-5 0-10" stroke-width="5"/>
+  <path d="M163 87v3m24-3v3m-18 4q6 7 12 0" stroke-width="4"/>
+</svg>
