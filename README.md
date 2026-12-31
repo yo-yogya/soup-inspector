@@ -1,6 +1,25 @@
-# Soup Inspector · Phase 2
+# Soup Inspector · Phase 3
 
-Open `index.html` directly. No install, server or internet connection is needed. To preview changes while editing the full project, use the launcher in the parent folder and visit [Phase 2](http://127.0.0.1:5500/p2/).
+Open [index.html](index.html) directly. No install, server or internet connection is needed. For live updates, start the launcher in the parent folder and visit [Phase 3](http://127.0.0.1:5500/p3/).
+
+## Add your own ad
+
+1. For a picture, first copy it to `assets/ads/`. A landscape PNG, JPG, WebP or SVG with a simple filename works well. You can also use text alone.
+2. Open [edit-ads.html](edit-ads.html). Select slot 2 or 3, or choose **+ Add slot**.
+3. Type a title and a short message. Typing clears **Placeholder**. Leave **Enabled** checked. For a picture, enter just its filename, including the extension.
+4. Optionally add a question, three choices and the correct choice for the Phase 4 quiz. Only include facts the player can see even if the image is missing.
+5. Choose **Download ads.js**. Replace the file named `ads.js` beside the editor with the download. If your browser added a number to the name, rename it to `ads.js`.
+6. Open [preview-ads.html](preview-ads.html) to browse the saved cards with the buttons or the arrow keys. Refresh the game if you opened it offline. Refresh the editor before starting another set of changes.
+
+Edits stay in the editor tab until you download them. The editor does not upload pictures or change files on your computer. A missing picture leaves the title and message visible.
+
+## How the rotation works
+
+Classic shows one card after every completed shift, including the last. **Skip ad** unlocks after three seconds. Click, tap or press Enter to continue. Losing the last life goes straight to the report. Endless has no ad breaks.
+
+Cards play in the order listed in [ads.js](ads.js). The rotation continues across replays in the same tab and wraps at the end. A page reload starts with the first enabled card. Turn off **Enabled** to exclude a slot. Turning off every slot removes ad breaks. **Placeholder** displays a “YOUR AD HERE” card.
+
+You can also edit the global `ADS` array directly. Copy the first object, give it a unique `id`, and set `placeholder` to `false`. Use an empty `image` string for text or a relative path such as `assets/ads/banner.png`. In the file, the first quiz choice has index 0. Empty slots do not need quiz fields.
 
 ## At the desk
 
@@ -35,6 +54,7 @@ Each level gives you less time. Level 4 allows about 2.67 seconds per dish, leve
 ## Quick checks
 
 - Assign S and N. Reload the page and check the key labels. The arrows should still work.
-- Complete one Classic shift. Confirm the next rulebook waits for you and your score carries over.
+- Complete a Classic shift. Confirm the ad waits three seconds before offering Skip and that your score and lives carry over.
+- Finish all three shifts to see the illustrated sample ad and two empty slots in a fresh game.
 - Finish ten Endless dishes with one mistake. Level 2 should start with 90 points and two lives.
 - Lose the last life on a level’s tenth dish. The report should appear instead of another level.

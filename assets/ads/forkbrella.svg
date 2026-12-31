@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 268" stroke="#371e19" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <defs>
+    <g id="fork">
+      <path fill="#c7d7df" d="M-7 0C-8-24-4-48-7-67Q-9-76-21-85Q-25-92-24-100L-21-140Q-18-144-16-140L-15-103Q-12-98-10-103L-5-146Q-3-150 0-146L1-103Q3-98 6-103L12-145Q15-148 17-143L17-101Q20-97 22-103L30-137Q34-140 35-135L31-92C29-78 11-78 9-65L7 0Z"/>
+      <path stroke="#fff" stroke-width="4" d="M-14-95Q-13-90-7-86M-1-61 0-19"/>
+    </g>
+    <g id="drop" stroke="#214459" stroke-width="3.4">
+      <path fill="#62caec" d="M3-12C1-9-9 1-7 5s10 5 12-1Q6 1 3-12Z"/>
+      <path d="M-3 2v1" stroke="#fff" stroke-width="2"/>
+    </g>
+    <path id="shine" fill="#fff9d3" stroke-width="3" d="M0-16Q2-2 13 0 2 2 0 16-2 2-13 0-2-2 0-16Z"/>
+  </defs>
+  <path stroke="none" fill="#8fd7e8" d="M30 157q-22-50 38-61 0-64 71-60 42-48 99-16 43-22 88 14 69-6 78 53 76 18 43 76 5 52-58 56-58 38-118 16-54 24-108-3-78 6-81-28-63 0-52-47Z"/>
+  <g stroke="#fff6df" opacity=".9" stroke-width="6">
+    <path d="m66 132-25 3m50-36L58 85m59-20-15-19m72-17-6-14m229 111 39-13m-58-31 25-22m-70-6 10-22"/>
+  </g>
+  <ellipse cx="236" cy="249" rx="83" ry="9" fill="#643726" opacity=".16" stroke="none"/>
+  <g transform="translate(245 106) rotate(12)">
+    <path fill="#e6f2ef" d="M-6-80q6-12 12 0V94H-6Z"/>
+    <path fill="#ff5736" d="M-11 83h22v38c0 45-70 48-70 0q0-15 20-8 5 3 5 11 0 14 18 9 5-2 5-14Z"/>
+    <path stroke="#ffbd7e" stroke-width="4" d="M-4 94v24m-43 7q2 13 13 15"/>
+    <g transform="translate(0 -50)" stroke-width="4">
+      <use href="#fork" transform="rotate(-123) scale(.93 1.07)"/>
+      <use href="#fork" transform="rotate(123) scale(-.93 1.07)"/>
+      <use href="#fork" transform="rotate(-140) scale(.87 .91)"/>
+      <use href="#fork" transform="rotate(140) scale(-.87 .91)"/>
+      <use href="#fork" transform="rotate(-158) scale(.78 .78)"/>
+      <use href="#fork" transform="rotate(158) scale(-.78 .78)"/>
+      <use href="#fork" transform="rotate(180) scale(.8 .75)"/>
+    </g>
+    <path fill="#ffb52b" d="M-17-44q-4-23 16-23t18 23Z"/>
+    <path stroke="#fff6ce" d="M-9-55q2-4 6-4"/>
+  </g>
+  <use href="#drop" x="69" y="161"/><use href="#drop" x="330" y="78"/>
+  <use href="#drop" x="380" y="184"/><use href="#drop" x="276" y="199"/>
+  <use href="#drop" x="174" y="150"/><use href="#drop" x="126" y="191"/>
+  <use href="#drop" x="211" y="31"/><use href="#drop" x="314" y="160"/>
+  <use href="#shine" x="75" y="65"/><use href="#shine" x="409" y="155"/>
+  <use href="#shine" x="318" y="212"/>
+</svg>

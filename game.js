@@ -62,6 +62,7 @@ function updateRecord() {
 }
 
 function startRun(isEndless) {
+  adBreaks.resetRun();
   endless = isEndless;
   level = 1;
   lives = LIVES;
@@ -196,10 +197,21 @@ function judge(choice) {
     if (lives === 0) return finish();
     index++;
     if (index < dishes.length) return serve();
-    if (!endless && level === SHIFTS.length) return finish();
-    level++;
-    prepareRound();
+    if (endless || !adBreaks.enabled) return completeRound();
+    state = "ad";
+    byId("ad-shift").textContent = "Shift " + level + " cleared";
+    byId("ad-score").textContent = correct * POINTS + " pts";
+    hearts(byId("ad-lives"), lives);
+    byId("ad-next").textContent = level === SHIFTS.length ? "Next up · Shift report" : "Next up · Shift " + (level + 1);
+    show("commercial");
+    adBreaks.play(completeRound);
   }, right ? (endless ? 390 : 520) : 1000);
+}
+
+function completeRound() {
+  if (!endless && level === SHIFTS.length) return finish();
+  level++;
+  prepareRound();
 }
 
 function finish() {
@@ -294,3 +306,9 @@ document.addEventListener("keydown", event => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause();
 });
+
+if (new URLSearchParams(location.search).has("ads")) {
+  state = "preview";
+  show("commercial");
+  adBreaks.preview();
+}
